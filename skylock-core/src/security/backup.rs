@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use tokio::fs::{self, File};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use super::key_manager::{KeyMetadata, KeyStatus};
+use subtle::ConstantTimeEq;
 use super::monitoring::MetricsCollector;
 use sha2::{Digest, Sha256};
 
@@ -116,7 +117,7 @@ impl BackupManager {
             format!("{:x}", hasher.finalize())
         };
 
-        if computed_checksum != manifest.checksum {
+        if !bool::from(computed_checksum.as_bytes().ct_eq(manifest.checksum.as_bytes())) {
             return Err(Error::new(
                 ErrorCategory::Security(SecurityErrorType::IntegrityCheckFailed),
                 ErrorSeverity::High,

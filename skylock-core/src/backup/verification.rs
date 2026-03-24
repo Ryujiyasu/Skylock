@@ -5,6 +5,7 @@ use crate::Result;
 use crate::error::{Error, ErrorCategory, ErrorSeverity};
 use super::{BackupStorage, BackupSet};
 use sha2::{Sha256, Digest};
+use subtle::ConstantTimeEq;
 use serde::{Serialize, Deserialize};
 use tracing::{debug, info, warn, error};
 
@@ -206,6 +207,6 @@ impl BackupVerifier {
         let calculated_hash = hex::encode(hasher.finalize());
 
         // Compare hashes
-        Ok(calculated_hash == hash)
+        Ok(bool::from(calculated_hash.as_bytes().ct_eq(hash.as_bytes())))
     }
 }
